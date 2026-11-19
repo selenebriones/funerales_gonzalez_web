@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import logoColor from '../assets/brand/logo-color.webp';
 import logoBlanco from '../assets/brand/logo-blanco.webp';
+import logoNegro from '../assets/brand/logo-negro.webp';
 
 const colores = [
 	{ nombre: 'marca', hex: '#634E3C', uso: 'Marrón del logo' },
@@ -23,12 +24,15 @@ const colores = [
 
 <Layout title="Identidad visual · Funerales González">
 	<main class="mx-auto max-w-5xl px-4 py-16">
-		<div class="grid gap-4 sm:grid-cols-2">
+		<div class="grid gap-4 sm:grid-cols-3">
 			<div class="grid place-items-center rounded-lg bg-white p-8 shadow-sm ring-1 ring-black/5">
 				<Image src={logoColor} alt="Logo en color" class="h-auto w-64" />
 			</div>
 			<div class="grid place-items-center rounded-lg bg-ciruela p-8">
 				<Image src={logoBlanco} alt="Logo en blanco" class="h-auto w-64" />
+			</div>
+			<div class="grid place-items-center rounded-lg bg-white p-8 shadow-sm ring-1 ring-black/5">
+				<Image src={logoNegro} alt="Logo en negro" class="h-auto w-64" />
 			</div>
 		</div>
 
