@@ -4,9 +4,10 @@ import Layout from '../layouts/Layout.astro';
 import HeroInterior from '../components/HeroInterior.astro';
 import Icono from '../components/Icono.astro';
 
-// Fotos tomadas de funeralesgonzalez.com/instalaciones. No se sabe a qué sucursal pertenece cada una:
-// este reparto es PROVISIONAL (una fachada y dos interiores por sucursal).
-// TODO (cliente): confirmar o entregar las fotos ya organizadas por sucursal y corregir aquí.
+// Fotos de Matriz (Mitras), Montemorelos e Hidalgo: entregadas por el cliente (Drive, 08/12/2026), ya organizadas por
+// sucursal. Oriente conserva las fotos de funeralesgonzalez.com/instalaciones.
+// TODO (cliente): fotos de Crematorio y Capillas Oriente.
+// La primera foto de cada sucursal sale grande; el resto, en cuadrícula.
 const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/galeria/*.webp', { eager: true });
 const foto = (nombre: string) => archivos[`../assets/galeria/${nombre}.webp`].default;
 
@@ -14,9 +15,16 @@ const reparto = [
 	{
 		sucursal: 'Capillas Matriz',
 		fotos: [
-			{ archivo: '01', alt: 'Fachada con la flotilla de carrozas' },
-			{ archivo: '07', alt: 'Sala de estar con sillones de piel' },
-			{ archivo: '11', alt: 'Capilla para servicios religiosos' },
+			{ archivo: 'matriz-01', alt: 'Fachada y estacionamiento' },
+			{ archivo: 'matriz-02', alt: 'Fachada de la capilla' },
+			{ archivo: 'matriz-03', alt: 'Recepción y escalera principal' },
+			{ archivo: 'matriz-04', alt: 'Sala de velación' },
+			{ archivo: 'matriz-05', alt: 'Capilla para servicios religiosos' },
+			{ archivo: 'matriz-06', alt: 'Sala de velación con bancas' },
+			{ archivo: 'matriz-07', alt: 'Sala de estar con sillones de piel' },
+			{ archivo: 'matriz-08', alt: 'Sala de descanso para familiares' },
+			{ archivo: 'matriz-09', alt: 'Comedor para familiares' },
+			{ archivo: 'matriz-10', alt: 'Nichos para cenizas' },
 		],
 	},
 	{
@@ -30,17 +38,21 @@ const reparto = [
 	{
 		sucursal: 'Capillas Montemorelos',
 		fotos: [
-			{ archivo: '04', alt: 'Fachada y estacionamiento techado' },
-			{ archivo: '08', alt: 'Sala de velación' },
-			{ archivo: '13', alt: 'Capilla con celosía de madera' },
+			{ archivo: 'montemorelos-01', alt: 'Fachada y estacionamiento techado' },
+			{ archivo: 'montemorelos-02', alt: 'Sala de velación con cruz' },
+			{ archivo: 'montemorelos-03', alt: 'Sala de velación' },
+			{ archivo: 'montemorelos-04', alt: 'Sala de estar para familiares' },
+			{ archivo: 'montemorelos-05', alt: 'Recepción' },
+			{ archivo: 'montemorelos-06', alt: 'Cafetería para familiares' },
 		],
 	},
 	{
 		sucursal: 'Capillas Hidalgo',
 		fotos: [
-			{ archivo: '03', alt: 'Fachada y acceso principal' },
-			{ archivo: '09', alt: 'Sala de velación con sillones' },
-			{ archivo: '10', alt: 'Terraza con mesas para familiares' },
+			{ archivo: 'hidalgo-01', alt: 'Fachada y acceso principal' },
+			{ archivo: 'hidalgo-02', alt: 'Sala de velación con cruz' },
+			{ archivo: 'hidalgo-03', alt: 'Sala de velación con sillones' },
+			{ archivo: 'hidalgo-04', alt: 'Sala de estar' },
 		],
 	},
 ];
@@ -52,13 +64,16 @@ const grupos = await Promise.all(
 			grupo.fotos.map(async (f) => {
 				const imagen = foto(f.archivo);
 				const grande = await getImage({ src: imagen, width: 1280, format: 'webp' });
-				return { imagen, grande: grande.src, alt: f.alt, sucursal: grupo.sucursal };
+				const mini = await getImage({ src: imagen, width: 240, format: 'webp' });
+				return { imagen, grande: grande.src, mini: mini.src, alt: f.alt };
 			}),
 		),
 	})),
 );
-// Lista plana para el visor: las flechas recorren todas las sucursales en orden.
-const fotos = grupos.flatMap((g) => g.fotos);
+// En la página se ven las 3 primeras fotos de cada sucursal; la tercera lleva "+N" si hay más. Todas se recorren en el
+// visor, que va foto por foto dentro de la sucursal y muestra abajo sus miniaturas.
+const VISIBLES = 3;
+const paraVisor = grupos.map((g) => ({ sucursal: g.sucursal, fotos: g.fotos.map((f) => ({ src: f.grande, mini: f.mini, alt: f.alt })) }));
 ---
 
 <Layout
@@ -75,15 +90,18 @@ const fotos = grupos.flatMap((g) => g.fotos);
 						<Icono nombre="MapPin" class="size-7 text-oro-oscuro" />
 						{grupo.sucursal}
 					</h2>
-					<!-- Foto principal grande a la izquierda y dos a la derecha -->
+					<!-- Foto principal grande a la izquierda y dos a la derecha; la última lleva "+N" si hay más fotos -->
 					<ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:grid-rows-2">
-						{grupo.fotos.map((f, k) => (
+						{grupo.fotos.slice(0, VISIBLES).map((f, k) => {
+							const resto = k === VISIBLES - 1 ? grupo.fotos.length - VISIBLES : 0;
+							return (
 							<li class:list={[k === 0 && 'col-span-2 lg:row-span-2']}>
 								<button
 									type="button"
 									class="group relative block size-full overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro-oscuro"
-									data-foto={fotos.indexOf(f)}
-									aria-label={`Ampliar: ${f.alt}`}
+									data-grupo={g}
+									data-foto={k}
+									aria-label={resto > 0 ? `Ver las ${grupo.fotos.length} fotos de ${grupo.sucursal}` : `Ampliar: ${f.alt}`}
 								>
 									<Image
 										src={f.imagen}
@@ -92,12 +110,20 @@ const fotos = grupos.flatMap((g) => g.fotos);
 										sizes={k === 0 ? '(min-width: 1024px) 830px, 100vw' : '(min-width: 1024px) 410px, 50vw'}
 										class="aspect-[4/3] size-full object-cover transition duration-500 group-hover:scale-105"
 									/>
-									<span class="absolute inset-0 grid place-items-center bg-ciruela/0 text-white opacity-0 transition group-hover:bg-ciruela/40 group-hover:opacity-100">
-										<Icono nombre="Expand" class="size-8" />
-									</span>
+									{resto > 0 ? (
+										<span class="absolute inset-0 flex flex-col items-center justify-center bg-ciruela/70 text-white transition group-hover:bg-ciruela/80">
+											<span class="font-serif text-4xl font-semibold sm:text-5xl">+{resto}</span>
+											<span class="mt-1 text-sm font-bold sm:text-base">{resto === 1 ? 'foto más' : 'fotos más'}</span>
+										</span>
+									) : (
+										<span class="absolute inset-0 grid place-items-center bg-ciruela/0 text-white opacity-0 transition group-hover:bg-ciruela/40 group-hover:opacity-100">
+											<Icono nombre="Expand" class="size-8" />
+										</span>
+									)}
 								</button>
 							</li>
-						))}
+							);
+						})}
 					</ul>
 				</div>
 			</section>
@@ -111,8 +137,10 @@ const fotos = grupos.flatMap((g) => g.fotos);
 		data-visor
 	>
 		<figure class="relative flex flex-col items-center gap-3 px-4">
-			<img src="" alt="" class="max-h-[80vh] w-auto max-w-[min(92vw,1280px)] rounded-lg" data-visor-img />
+			<img src="" alt="" class="max-h-[68vh] w-auto max-w-[min(92vw,1280px)] rounded-lg" data-visor-img />
 			<figcaption class="text-center text-white" data-visor-texto></figcaption>
+			<!-- Miniaturas de la sucursal: tocar una salta a esa foto -->
+			<div class="flex max-w-[min(92vw,1280px)] gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:thin]" data-visor-minis></div>
 		</figure>
 		<button type="button" class="fixed top-4 right-4 grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" data-visor-cerrar aria-label="Cerrar">
 			<Icono nombre="X" class="size-6" />
@@ -126,24 +154,48 @@ const fotos = grupos.flatMap((g) => g.fotos);
 	</dialog>
 </Layout>
 
-<script is:inline define:vars={{ fotos: fotos.map((f) => ({ src: f.grande, alt: `${f.sucursal} · ${f.alt}` })) }}>
+<script is:inline define:vars={{ grupos: paraVisor }}>
 	const visor = document.querySelector('[data-visor]');
 	const img = visor.querySelector('[data-visor-img]');
 	const texto = visor.querySelector('[data-visor-texto]');
+	const minis = visor.querySelector('[data-visor-minis]');
+	let grupo = grupos[0];
 	let actual = 0;
 
 	const mostrar = (i) => {
-		actual = (i + fotos.length) % fotos.length;
-		img.src = fotos[actual].src;
-		img.alt = fotos[actual].alt;
-		texto.textContent = `${fotos[actual].alt} · ${actual + 1} de ${fotos.length}`;
+		actual = (i + grupo.fotos.length) % grupo.fotos.length;
+		const f = grupo.fotos[actual];
+		img.src = f.src;
+		img.alt = f.alt;
+		texto.textContent = `${grupo.sucursal} · ${f.alt} · ${actual + 1} de ${grupo.fotos.length}`;
+		minis.querySelectorAll('button').forEach((b, k) => {
+			const activa = k === actual;
+			b.classList.toggle('ring-2', activa);
+			b.classList.toggle('opacity-50', !activa);
+			if (activa) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+		});
+	};
+
+	// Arma las miniaturas de la sucursal que se abrió.
+	const abrir = (g, i) => {
+		grupo = grupos[g];
+		minis.replaceChildren(
+			...grupo.fotos.map((f, k) => {
+				const b = document.createElement('button');
+				b.type = 'button';
+				b.className = 'shrink-0 overflow-hidden rounded-md ring-oro-claro transition hover:opacity-100';
+				b.setAttribute('aria-label', `Ver foto ${k + 1}: ${f.alt}`);
+				b.innerHTML = `<img src="${f.mini}" alt="" class="h-14 w-20 object-cover sm:h-16 sm:w-24" loading="lazy" />`;
+				b.addEventListener('click', () => mostrar(k));
+				return b;
+			}),
+		);
+		visor.showModal();
+		mostrar(i);
 	};
 
 	document.querySelectorAll('[data-foto]').forEach((boton) =>
-		boton.addEventListener('click', () => {
-			mostrar(Number(boton.dataset.foto));
-			visor.showModal();
-		}),
+		boton.addEventListener('click', () => abrir(Number(boton.dataset.grupo), Number(boton.dataset.foto))),
 	);
 	visor.querySelectorAll('[data-visor-paso]').forEach((boton) =>
 		boton.addEventListener('click', () => mostrar(actual + Number(boton.dataset.visorPaso))),

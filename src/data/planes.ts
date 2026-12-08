@@ -1,6 +1,7 @@
 // Paquetes de previsión y precios. Fuente: PDF del cliente "Servicios a previsión" (18/11/2026), que sustituye a la página
 // "Planes de Previsión" del documento de contenido. Oriente no ofrece servicios a previsión, y en Montemorelos e Hidalgo
 // solo hay servicios de 24 hrs.
+// Precios de Matriz actualizados por el cliente el 08/12/2026.
 // `detalle` conserva la descripción del material anterior para los paquetes que siguen igual.
 // TODO (cliente): IVA y cómo aplica el financiamiento (10% de enganche + hasta 36 meses sin intereses) sobre estas cifras.
 
@@ -16,8 +17,8 @@ export const gruposDePlanes: { sucursal: string; planes: Plan[] }[] = [
 	{
 		sucursal: 'Matriz',
 		planes: [
-			{ tipo: 'Servicio opcional (inhumación o cremación)', velacion: '12 hrs', detalle: 'Ataúd mod. básico en venta', lista: 35750, contado: 32500 },
-			{ tipo: 'Servicio opcional (inhumación o cremación)', velacion: '24 hrs', detalle: 'Ataúd mod. básico en venta', lista: 42500, contado: 38500 },
+			{ tipo: 'Servicio opcional (inhumación o cremación)', velacion: '12 hrs', detalle: 'Ataúd mod. básico en venta', lista: 38300, contado: 34800 },
+			{ tipo: 'Servicio opcional (inhumación o cremación)', velacion: '24 hrs', detalle: 'Ataúd mod. básico en venta', lista: 45600, contado: 41500 },
 		],
 	},
 	{
