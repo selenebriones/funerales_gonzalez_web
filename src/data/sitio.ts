@@ -26,7 +26,9 @@ const mapa = (direccion: string) =>
 /** Enlace tel: a partir de un teléfono escrito como (81) 8346 4121. */
 export const telHref = (t: string) => `tel:+52${t.replace(/\D/g, '')}`;
 
-// `foto`: fachada tomada del sitio actual (Wix); Hidalgo aún no tiene.
+// `foto`: fachada en public/sucursales/. Matriz, Montemorelos e Hidalgo: fotos del cliente (Drive, 10/12/2026); Oriente:
+// tomada del sitio anterior (Wix), en baja calidad.
+// TODO (cliente): foto de mejor calidad para Crematorio y Capillas Oriente.
 type Sucursal = { nombre: string; direccion: string; telefonos: string[]; foto?: string; busquedaMapa?: string };
 
 export const sucursales = (<Sucursal[]>[
@@ -54,6 +56,7 @@ export const sucursales = (<Sucursal[]>[
 		nombre: 'Capillas Hidalgo',
 		direccion: 'Priv. 5 de Febrero 105, Hidalgo Centro, Hidalgo, N.L., C.P. 65600',
 		telefonos: ['(829) 286 5300'],
+		foto: '/sucursales/hidalgo.webp',
 	},
 ]).map((s) => {
 	const busqueda = s.busquedaMapa ?? s.direccion;
